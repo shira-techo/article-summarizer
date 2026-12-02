@@ -7,7 +7,7 @@ export async function summarize(title: string | null, text: string): Promise<str
   const ai = new GoogleGenAI({ apiKey });
 
   const res = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
     contents:
       "Summarize this article in 3 to 5 short sentences, in the article's own language. " +
       "Plain text, no headings or bullet points. Ignore leftover menu or cookie text.\n\n" +

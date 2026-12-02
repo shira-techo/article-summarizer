@@ -2,6 +2,8 @@
 
 Paste a URL → the server fetches the page, Gemini summarizes it, the result is saved in Supabase Postgres, and the page lists every saved summary.
 
+**Live:** https://article-summarizer-swart.vercel.app
+
 Stack: Next.js 16 (App Router) on Vercel · Supabase Postgres · Gemini API (free tier). No API key ever reaches the browser.
 
 ## Architecture
@@ -39,7 +41,7 @@ Create `.env.local` with:
 SUPABASE_URL=https://YOUR-PROJECT.supabase.co
 SUPABASE_SECRET_KEY=...
 GEMINI_API_KEY=...
-# optional, defaults to gemini-2.5-flash
+# optional, defaults to gemini-3.5-flash-lite
 GEMINI_MODEL=
 ```
 
@@ -52,9 +54,17 @@ npm run dev
 
 ## How it was set up from Claude Code
 
-Built in Claude Code with the official remote MCP servers for Supabase and Vercel:
+Built in Claude Code with the official remote MCP servers for Supabase and Vercel, added once and signed in with OAuth through `/mcp`:
 
 ```
 claude mcp add --scope user --transport http supabase https://mcp.supabase.com/mcp
 claude mcp add --scope user --transport http vercel https://mcp.vercel.com
 ```
+
+What Claude Code did through them, without opening either dashboard for setup:
+
+- **Supabase MCP:** `create_project` (free tier, eu-central-1) → `apply_migration` with [`supabase/schema.sql`](supabase/schema.sql) → `get_project_url` → `get_advisors` (security check: the only note is the intended "RLS on, no policies").
+- **Vercel MCP:** `create_git_project` to link this repo (every push to `main` deploys) → `create_project_env` for the non-secret vars → `create_deployment` to production in `fra1`, next to the database → `get_deployment` to watch the build.
+- When the first live test returned a Gemini "model retired" error, the fix was an env var (`GEMINI_MODEL`) plus a redeploy, both through the Vercel MCP.
+
+The two secrets (`SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`) were pasted into Vercel by hand, on purpose, so they never passed through the AI chat.
